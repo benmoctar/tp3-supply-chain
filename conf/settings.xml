@@ -1,0 +1,9 @@
+<settings>
+    <servers>
+        <server>
+            <id>nexus-amu</id>
+            <username>anonymous</username>
+<!--            <password></password>-->
+        </server>
+    </servers>
+</settings>
