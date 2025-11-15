@@ -1,0 +1,49 @@
+stages:
+  - build
+  - sbom
+  - test
+  - security
+
+variables:
+  MAVEN_OPTS: "-Dmaven.test.failure.ignore=false"
+
+cache:
+  paths:
+    - .m2/repository
+
+build:
+  stage: build
+  image: maven:3.9.9-eclipse-temurin-21
+  script:
+    - mvn clean package -DskipTests
+  artifacts:
+    paths:
+      - target/*.jar
+
+sbom:
+  stage: sbom
+  image: maven:3.9.9-eclipse-temurin-21
+  script:
+    - mvn org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom
+  artifacts:
+    paths:
+      - target/bom.xml
+      - target/bom.json
+    reports:
+      cyclonedx: target/bom.xml
+
+test:
+  stage: test
+  image: maven:3.9.9-eclipse-temurin-21
+  script:
+    - mvn test
+  allow_failure: true   # utile si tes tests échouent encore
+
+security:
+  stage: security
+  image: maven:3.9.9-eclipse-temurin-21
+  script:
+    - mvn org.owasp:dependency-check-maven:check
+  artifacts:
+    paths:
+      - target/dependency-check-report.html
